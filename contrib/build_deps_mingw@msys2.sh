@@ -235,7 +235,13 @@ echo "Getting vpnc-script from https://gitlab.com/openconnect/vpnc-scripts/..."
 curl --no-progress-meter  -o vpnc-script-win.js https://gitlab.com/openconnect/vpnc-scripts/-/raw/master/vpnc-script-win.js
 
 echo "Extracting wintun.dll..."
-unzip -j ${ROOT_DIR}/wintun/wintun-${WINTUN_VERSION}.zip "wintun/bin/${WINTUN_ARCH}/wintun.dll" -d .
+WINTUN_ZIP="${ROOT_DIR}/wintun/wintun-${WINTUN_VERSION}.zip"
+if [ ! -f "${WINTUN_ZIP}" ]; then
+    echo "Downloading wintun-${WINTUN_VERSION}.zip from wintun.net..."
+    mkdir -p "${ROOT_DIR}/wintun"
+    curl -fsSL -o "${WINTUN_ZIP}" "https://www.wintun.net/builds/wintun-${WINTUN_VERSION}.zip"
+fi
+unzip -j "${WINTUN_ZIP}" "wintun/bin/${WINTUN_ARCH}/wintun.dll" -d .
 
 cd ../../
 
