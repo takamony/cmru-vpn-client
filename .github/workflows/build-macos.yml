@@ -52,13 +52,14 @@ jobs:
 
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
             -DCMAKE_PREFIX_PATH="$QT_PATH;$OPENCONNECT_PATH" \
             -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" \
             -DPROJ_GNUTLS_DEBUG=OFF
 
       - name: Compile CMRU VPN Application Bundle
         run: |
-          cmake --build build --config Release -j$(sysctl -n hw.ncpu)
+          cmake --build build --config Release -j$(sysctl -n hw.ncpu) || cmake --build build --config Release -j1
 
       - name: Deploy Qt Frameworks (macdeployqt) & Ad-hoc Code Sign
         run: |

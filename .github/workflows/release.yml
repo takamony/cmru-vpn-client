@@ -78,7 +78,7 @@ jobs:
             curl -fsSL -o "$VPNC_SCRIPT" https://gitlab.com/openconnect/vpnc-scripts/-/raw/master/vpnc-script
             chmod +x "$VPNC_SCRIPT"
           fi
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" -DPROJ_GNUTLS_DEBUG=OFF
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" -DPROJ_GNUTLS_DEBUG=OFF
           cmake --build build --config Release -j$(sysctl -n hw.ncpu)
           QT_BIN=$(brew --prefix qt@6)/bin
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
@@ -118,7 +118,7 @@ jobs:
             curl -fsSL -o "$VPNC_SCRIPT" https://gitlab.com/openconnect/vpnc-scripts/-/raw/master/vpnc-script
             chmod +x "$VPNC_SCRIPT"
           fi
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" -DPROJ_GNUTLS_DEBUG=OFF
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" -DPROJ_GNUTLS_DEBUG=OFF
           cmake --build build --config Release -j$(sysctl -n hw.ncpu)
           QT_BIN=$(brew --prefix qt@6)/bin
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
