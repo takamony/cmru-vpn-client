@@ -213,7 +213,7 @@
        <number>0</number>
       </property>
       <property name="documentMode">
-       <bool>true</bool>
+       <bool>false</bool>
       </property>
       <property name="tabsClosable">
        <bool>false</bool>
@@ -323,13 +323,6 @@
            <widget class="QLabel" name="cmruCardTitle">
             <property name="text">
              <string>เข้าสู่ระบบเครือข่ายมหาวิทยาลัย</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="cmruGatewayCaption">
-            <property name="text">
-             <string>Gateway: sslvpn.cmru.ac.th:8443 · SSL VPN</string>
             </property>
            </widget>
           </item>
@@ -485,8 +478,23 @@
         </item>
         <item>
          <widget class="QLabel" name="cmruFooterHint">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="MinimumExpanding">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>48</height>
+           </size>
+          </property>
           <property name="text">
            <string>ใช้บัญชี CMRU Account เดียวกับระบบบริการการศึกษาและอินเทอร์เน็ตมหาวิทยาลัย</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
           </property>
           <property name="wordWrap">
            <bool>true</bool>
@@ -633,6 +641,9 @@
 </widget>
 <widget class="QStatusBar" name="statusBar"/>
 <widget class="QMenuBar" name="menuBar">
+ <property name="visible">
+  <bool>false</bool>
+ </property>
  <property name="geometry">
   <rect>
    <x>0</x>

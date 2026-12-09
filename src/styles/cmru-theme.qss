@@ -72,35 +72,44 @@ QLabel#cmruStatusPill[vpnState="connected"] {
     border: 1px solid rgba(52, 211, 153, 0.5);
 }
 
-/* Card Tab Container */
+/* Card Tab Container & Segmented Control */
 QTabWidget::pane {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    margin-top: 6px;
+    margin-top: 10px;
     padding: 10px 8px;
 }
 
+QTabWidget::tab-bar {
+    alignment: center;
+}
+
+QTabBar {
+    background-color: #e2e8f0;
+    border-radius: 10px;
+    padding: 3px;
+    qproperty-drawBase: 0;
+}
+
 QTabBar::tab {
-    background-color: #f1f5f9;
+    background-color: transparent;
     color: #475569;
-    border: 1px solid #e2e8f0;
+    border: none;
     border-radius: 8px;
-    padding: 6px 14px;
-    margin-right: 6px;
+    padding: 7px 18px;
+    margin: 0px;
     font-weight: 600;
     font-size: 12px;
 }
 
 QTabBar::tab:hover:!selected {
-    background-color: #e2e8f0;
     color: #0f172a;
 }
 
 QTabBar::tab:selected {
-    background-color: #ffffff;
-    color: #1e3a5f;
-    border: 1px solid #bfdbfe;
+    background-color: #1e3a5f;
+    color: #ffffff;
     font-weight: 700;
 }
 
@@ -114,13 +123,6 @@ QLabel#cmruCardTitle {
     color: #0f172a;
     font-size: 15px;
     font-weight: 700;
-}
-
-QLabel#cmruGatewayCaption {
-    color: #64748b;
-    font-family: "Consolas", "SF Mono", "Menlo", monospace;
-    font-size: 11px;
-    font-weight: 600;
 }
 
 QLabel#serverLabel,

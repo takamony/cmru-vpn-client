@@ -44,6 +44,7 @@ extern "C" {
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QStyle>
+#include <QTabBar>
 #include <OcSettings.h>
 #include <QSignalTransition>
 #include <QStateMachine>
@@ -99,6 +100,9 @@ MainWindow::MainWindow(QWidget* parent, bool useTray, const QString profileName)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    ui->menuBar->setVisible(false);
+    ui->tabWidget->tabBar()->setExpanding(true);
+    ui->tabWidget->tabBar()->setDocumentMode(false);
     applyVpnStateStyle("disconnected", tr("ยังไม่ได้เชื่อมต่อ"));
 
     connect(ui->viewLogButton, &QPushButton::clicked,
