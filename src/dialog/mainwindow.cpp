@@ -99,10 +99,29 @@ MainWindow::MainWindow(QWidget* parent, bool useTray, const QString profileName)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    applyVpnStateStyle("disconnected", tr("Disconnected"));
+    applyVpnStateStyle("disconnected", tr("ยังไม่ได้เชื่อมต่อ"));
 
     connect(ui->viewLogButton, &QPushButton::clicked,
         this, &MainWindow::createLogDialog);
+    connect(ui->usernameEdit, &QLineEdit::returnPressed,
+        this, &MainWindow::on_connectClicked,
+        Qt::QueuedConnection);
+    connect(ui->passwordEdit, &QLineEdit::returnPressed,
+        this, &MainWindow::on_connectClicked,
+        Qt::QueuedConnection);
+    connect(ui->showPasswordButton, &QPushButton::toggled,
+        [this](bool checked) {
+            ui->passwordEdit->setEchoMode(checked ? QLineEdit::Normal : QLineEdit::Password);
+            ui->showPasswordButton->setText(checked ? tr("ซ่อน") : tr("แสดง"));
+        });
+    connect(ui->forgotPasswordButton, &QPushButton::clicked,
+        []() {
+            QDesktopServices::openUrl(QUrl(QStringLiteral("https://mpass.cmru.ac.th")));
+        });
+    connect(ui->serverList, &QComboBox::currentTextChanged,
+        [this](const QString&) {
+            loadInlineCredentials();
+        });
 
     timer = new QTimer(this);
     blink_timer = new QTimer(this);
@@ -547,6 +566,8 @@ void MainWindow::reload_settings()
             });
         }
     }
+
+    loadInlineCredentials();
 }
 
 void MainWindow::blink_ui()
@@ -559,6 +580,33 @@ void MainWindow::blink_ui()
         ui->iconLabel->setPixmap(CONNECTING_ICON2);
     }
     ++t;
+}
+
+void MainWindow::loadInlineCredentials()
+{
+    QString serverName = ui->serverList->currentText().trimmed();
+    if (serverName.isEmpty()) {
+        ui->usernameEdit->clear();
+        ui->passwordEdit->clear();
+        ui->rememberPasswordCheck->setChecked(false);
+        return;
+    }
+
+    StoredServer ss;
+    if (ss.load(serverName) > 0) {
+        ui->usernameEdit->setText(ss.get_username());
+        if (ss.get_batch_mode() && !ss.get_password().isEmpty()) {
+            ui->passwordEdit->setText(ss.get_password());
+            ui->rememberPasswordCheck->setChecked(true);
+        } else {
+            ui->passwordEdit->clear();
+            ui->rememberPasswordCheck->setChecked(false);
+        }
+    } else {
+        ui->usernameEdit->clear();
+        ui->passwordEdit->clear();
+        ui->rememberPasswordCheck->setChecked(false);
+    }
 }
 
 void MainWindow::applyVpnStateStyle(const char* state, const QString& badgeText)
@@ -576,11 +624,14 @@ void MainWindow::applyVpnStateStyle(const char* state, const QString& badgeText)
 void MainWindow::changeStatus(int val)
 {
     if (val == STATUS_CONNECTED) {
-        applyVpnStateStyle("connected", tr("Connected"));
+        applyVpnStateStyle("connected", tr("เชื่อมต่อแล้ว"));
 
         blink_timer->stop();
 
         ui->serverList->setEnabled(false);
+        ui->usernameEdit->setEnabled(false);
+        ui->passwordEdit->setEnabled(false);
+        ui->rememberPasswordCheck->setEnabled(false);
 
         if (m_trayIcon) {
             m_trayIconMenuConnections->setEnabled(false);
@@ -589,7 +640,7 @@ void MainWindow::changeStatus(int val)
 
         ui->iconLabel->setPixmap(ON_ICON);
         ui->connectionButton->setIcon(QIcon(":/images/process-stop.png"));
-        ui->connectionButton->setText(tr("Disconnect"));
+        ui->connectionButton->setText(tr("ตัดการเชื่อมต่อ (Disconnect)"));
 
         QFileSelector selector;
         if (m_trayIcon) {
@@ -621,7 +672,7 @@ void MainWindow::changeStatus(int val)
             m_trayIcon->setToolTip(QLatin1String("Connected to ") + ui->serverList->currentText());
         }
     } else if (val == STATUS_CONNECTING) {
-        applyVpnStateStyle("connecting", tr("Connecting..."));
+        applyVpnStateStyle("connecting", tr("กำลังเชื่อมต่อ..."));
 
         if (m_trayIcon) {
             QFileSelector selector;
@@ -632,6 +683,9 @@ void MainWindow::changeStatus(int val)
         }
 
         ui->serverList->setEnabled(false);
+        ui->usernameEdit->setEnabled(false);
+        ui->passwordEdit->setEnabled(false);
+        ui->rememberPasswordCheck->setEnabled(false);
 
         if (m_trayIcon) {
             m_trayIconMenuConnections->setEnabled(false);
@@ -640,7 +694,7 @@ void MainWindow::changeStatus(int val)
 
         ui->iconLabel->setPixmap(CONNECTING_ICON);
         ui->connectionButton->setIcon(QIcon(":/images/process-stop.png"));
-        ui->connectionButton->setText(tr("Cancel"));
+        ui->connectionButton->setText(tr("ยกเลิก (Cancel)"));
         blink_timer->start(1500);
 
         disconnect(ui->connectionButton, &QPushButton::clicked,
@@ -649,7 +703,7 @@ void MainWindow::changeStatus(int val)
             this, &MainWindow::on_disconnectClicked,
             Qt::QueuedConnection);
     } else if (val == STATUS_DISCONNECTED) {
-        applyVpnStateStyle("disconnected", tr("Disconnected"));
+        applyVpnStateStyle("disconnected", tr("ยังไม่ได้เชื่อมต่อ"));
         blink_timer->stop();
         if (this->timer->isActive()) {
             timer->stop();
@@ -666,6 +720,9 @@ void MainWindow::changeStatus(int val)
         Logger::instance().addMessage(QObject::tr("Disconnected"));
 
         ui->serverList->setEnabled(true);
+        ui->usernameEdit->setEnabled(true);
+        ui->passwordEdit->setEnabled(true);
+        ui->rememberPasswordCheck->setEnabled(true);
 
         if (m_trayIcon) {
             m_trayIconMenuConnections->setEnabled(true);
@@ -675,7 +732,7 @@ void MainWindow::changeStatus(int val)
         ui->iconLabel->setPixmap(OFF_ICON);
         ui->connectionButton->setEnabled(true);
         ui->connectionButton->setIcon(QIcon(":/images/network-wired.png"));
-        ui->connectionButton->setText(tr("Connect"));
+        ui->connectionButton->setText(tr("เชื่อมต่อ VPN (Connect)"));
 
         if (m_trayIcon) {
             QFileSelector selector;
@@ -698,7 +755,10 @@ void MainWindow::changeStatus(int val)
 
         emit readyToShutdown();
     } else if (val == STATUS_DISCONNECTING) {
-        applyVpnStateStyle("connecting", tr("Disconnecting..."));
+        applyVpnStateStyle("connecting", tr("กำลังตัดการเชื่อมต่อ..."));
+        ui->usernameEdit->setEnabled(false);
+        ui->passwordEdit->setEnabled(false);
+        ui->rememberPasswordCheck->setEnabled(false);
         ui->iconLabel->setPixmap(CONNECTING_ICON);
         ui->connectionButton->setIcon(QIcon(":/images/process-stop.png"));
         ui->connectionButton->setEnabled(false);
@@ -857,6 +917,19 @@ void MainWindow::on_connectClicked()
         } else {
             turl.setUrl("https://" + ss->get_server_gateway());
         }
+    }
+
+    {
+        const QString inlineUser = ui->usernameEdit->text().trimmed();
+        const QString inlinePass = ui->passwordEdit->text();
+        const bool rememberPass = ui->rememberPasswordCheck->isChecked();
+        if (!inlineUser.isEmpty()) {
+            ss->set_username(inlineUser);
+        }
+        if (!inlinePass.isEmpty()) {
+            ss->set_password(inlinePass);
+        }
+        ss->set_batch_mode(rememberPass && !inlinePass.isEmpty());
     }
 
     query.setUrl(turl);

@@ -123,6 +123,7 @@ private:
 
     void readSettings();
     void writeSettings();
+    void loadInlineCredentials();
     void applyVpnStateStyle(const char* state, const QString& badgeText);
 
     /* we keep the fd instead of a pointer to vpninfo to avoid
