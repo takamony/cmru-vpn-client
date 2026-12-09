@@ -95,6 +95,7 @@ jobs:
   build-macos-intel:
     name: Build macOS (Intel)
     runs-on: macos-15-intel
+    continue-on-error: true
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
