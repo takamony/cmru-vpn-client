@@ -546,10 +546,11 @@ void MainWindow::reload_settings()
         }
     }
 
-    // CMRU Pre-configuration: Ensure official default VPN Profile exists on initial launch
-    if (ui->serverList->count() == 0) {
-        QString defaultLabel = "CMRU Secure Access";
-        QString defaultGateway = "sslvpn.cmru.ac.th:8443";
+    // CMRU Lock: Ensure official CMRU Secure Access profile exists and is active
+    const QString defaultLabel = QStringLiteral("CMRU Secure Access");
+    const QString defaultGateway = QStringLiteral("sslvpn.cmru.ac.th:8443");
+    int cmruIdx = ui->serverList->findText(defaultLabel);
+    if (cmruIdx == -1) {
         StoredServer defaultServer;
         defaultServer.set_label(defaultLabel);
         defaultServer.set_server_gateway(defaultGateway);
@@ -557,7 +558,7 @@ void MainWindow::reload_settings()
         defaultServer.save();
 
         ui->serverList->addItem(defaultLabel);
-        ui->serverList->setCurrentIndex(0);
+        cmruIdx = ui->serverList->findText(defaultLabel);
 
         if (m_trayIcon) {
             QAction* act = m_trayIconMenuConnections->addAction(defaultLabel);
@@ -565,6 +566,9 @@ void MainWindow::reload_settings()
                 on_connectClicked();
             });
         }
+    }
+    if (cmruIdx != -1) {
+        ui->serverList->setCurrentIndex(cmruIdx);
     }
 
     loadInlineCredentials();
@@ -639,7 +643,6 @@ void MainWindow::changeStatus(int val)
         }
 
         ui->iconLabel->setPixmap(ON_ICON);
-        ui->connectionButton->setIcon(QIcon(":/images/process-stop.png"));
         ui->connectionButton->setText(tr("ตัดการเชื่อมต่อ (Disconnect)"));
 
         QFileSelector selector;
@@ -693,7 +696,6 @@ void MainWindow::changeStatus(int val)
         }
 
         ui->iconLabel->setPixmap(CONNECTING_ICON);
-        ui->connectionButton->setIcon(QIcon(":/images/process-stop.png"));
         ui->connectionButton->setText(tr("ยกเลิก (Cancel)"));
         blink_timer->start(1500);
 
@@ -731,7 +733,6 @@ void MainWindow::changeStatus(int val)
 
         ui->iconLabel->setPixmap(OFF_ICON);
         ui->connectionButton->setEnabled(true);
-        ui->connectionButton->setIcon(QIcon(":/images/network-wired.png"));
         ui->connectionButton->setText(tr("เชื่อมต่อ VPN (Connect)"));
 
         if (m_trayIcon) {
@@ -760,7 +761,6 @@ void MainWindow::changeStatus(int val)
         ui->passwordEdit->setEnabled(false);
         ui->rememberPasswordCheck->setEnabled(false);
         ui->iconLabel->setPixmap(CONNECTING_ICON);
-        ui->connectionButton->setIcon(QIcon(":/images/process-stop.png"));
         ui->connectionButton->setEnabled(false);
         blink_timer->start(1500);
 

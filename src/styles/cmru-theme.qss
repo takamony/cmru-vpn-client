@@ -24,9 +24,9 @@ QFrame#cmruHeaderBanner {
 
 QLabel#cmruLogoBadge {
     background-color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 10px;
-    padding: 4px;
+    padding: 3px;
 }
 
 QLabel#cmruBrandTitle {
@@ -45,19 +45,19 @@ QLabel#cmruBrandSubtitle {
 
 /* Dynamic Connection Status Pill */
 QLabel#cmruStatusPill {
-    border-radius: 11px;
-    padding: 4px 12px;
+    border-radius: 13px;
+    padding: 3px 12px;
     font-size: 11px;
     font-weight: 700;
     background-color: rgba(255, 255, 255, 0.12);
     color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 QLabel#cmruStatusPill[vpnState="disconnected"] {
     background-color: rgba(255, 255, 255, 0.12);
     color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 QLabel#cmruStatusPill[vpnState="connecting"] {
@@ -78,7 +78,7 @@ QTabWidget::pane {
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     margin-top: 6px;
-    padding: 6px;
+    padding: 10px 8px;
 }
 
 QTabBar::tab {
@@ -104,10 +104,23 @@ QTabBar::tab:selected {
     font-weight: 700;
 }
 
-/* Form Labels & Monospace Telemetry Values */
+/* Form Typography & Card Heading */
 QLabel {
     color: #334155;
     background: transparent;
+}
+
+QLabel#cmruCardTitle {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+QLabel#cmruGatewayCaption {
+    color: #64748b;
+    font-family: "Consolas", "SF Mono", "Menlo", monospace;
+    font-size: 11px;
+    font-weight: 600;
 }
 
 QLabel#serverLabel,
@@ -119,12 +132,99 @@ QLabel#passwordLabel {
 }
 
 QLabel#cmruFooterHint {
-    background-color: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
     border-radius: 8px;
-    padding: 8px 10px;
-    color: #475569;
+    padding: 8px 12px;
+    color: #1e3a5f;
     font-size: 11px;
+    font-weight: 500;
+}
+
+QLabel#ipV4Label,
+QLabel#ipV6Label,
+QLabel#dnsLabel,
+QLabel#cipherCSTPLabel,
+QLabel#cipherDTLSLabel,
+QLabel#uploadLabel,
+QLabel#downloadLabel {
+    color: #0f172a;
+    font-family: "Consolas", "SF Mono", "Menlo", monospace;
+    font-weight: 600;
+}
+
+/* Inputs */
+QComboBox,
+QLineEdit,
+QPlainTextEdit,
+QTextEdit {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    selection-background-color: #1e3a5f;
+    selection-color: #ffffff;
+}
+
+QComboBox:hover,
+QLineEdit:hover {
+    border-color: #94a3b8;
+}
+
+QComboBox:focus,
+QLineEdit:focus,
+QPlainTextEdit:focus,
+QTextEdit:focus {
+    border: 1px solid #1e3a5f;
+}
+
+/* Checkbox */
+QCheckBox {
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 600;
+    spacing: 8px;
+    padding: 2px 0;
+}
+
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid #94a3b8;
+    background-color: #ffffff;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #1e3a5f;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #1e3a5f;
+    border-color: #1e3a5f;
+}
+
+/* Base Secondary Buttons (declared before specialized ID rules) */
+QPushButton,
+QToolButton#serverListControl {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 600;
+}
+
+QPushButton:hover,
+QToolButton#serverListControl:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+QPushButton:pressed,
+QToolButton#serverListControl:pressed {
+    background-color: #cbd5e1;
 }
 
 QPushButton#forgotPasswordButton {
@@ -162,91 +262,13 @@ QPushButton#showPasswordButton:checked {
     border-color: #bfdbfe;
 }
 
-QCheckBox {
-    color: #1e293b;
-    font-size: 12px;
-    font-weight: 600;
-    spacing: 8px;
-    padding: 2px 0;
-}
-
-QCheckBox::indicator {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    border: 1px solid #94a3b8;
-    background-color: #ffffff;
-}
-
-QCheckBox::indicator:hover {
-    border-color: #1e3a5f;
-}
-
-QCheckBox::indicator:checked {
-    background-color: #1e3a5f;
-    border-color: #1e3a5f;
-}
-
-QLabel#ipV4Label,
-QLabel#ipV6Label,
-QLabel#dnsLabel,
-QLabel#cipherCSTPLabel,
-QLabel#cipherDTLSLabel,
-QLabel#uploadLabel,
-QLabel#downloadLabel {
-    color: #0f172a;
-    font-family: "Consolas", "SF Mono", "Menlo", monospace;
-    font-weight: 600;
-}
-
-/* Inputs */
-QComboBox,
-QLineEdit,
-QPlainTextEdit,
-QTextEdit {
-    background-color: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 7px 10px;
-    selection-background-color: #1e3a5f;
-    selection-color: #ffffff;
-}
-
-QComboBox:hover,
-QLineEdit:hover {
-    border-color: #94a3b8;
-}
-
-QComboBox:focus,
-QLineEdit:focus,
-QPlainTextEdit:focus,
-QTextEdit:focus {
-    border: 1px solid #1e3a5f;
-}
-
-QComboBox::drop-down {
-    subcontrol-origin: padding;
-    subcontrol-position: top right;
-    width: 24px;
-    border-left: 1px solid #e2e8f0;
-}
-
-QComboBox QAbstractItemView {
-    background-color: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    selection-background-color: #eff6ff;
-    selection-color: #1e3a5f;
-}
-
 /* Primary Connect / Disconnect CTA */
 QPushButton#connectionButton {
     background-color: #1e3a5f;
     color: #ffffff;
     border: none;
     border-radius: 9px;
-    padding: 9px 18px;
+    padding: 10px 18px;
     font-weight: 700;
     font-size: 13px;
 }
@@ -280,28 +302,6 @@ QPushButton#connectionButton[vpnState="connected"] {
 
 QPushButton#connectionButton[vpnState="connected"]:hover {
     background-color: #b91c1c;
-}
-
-/* Secondary Buttons & Profile Selector */
-QPushButton,
-QToolButton#serverListControl {
-    background-color: #f1f5f9;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 7px 14px;
-    font-weight: 600;
-}
-
-QPushButton:hover,
-QToolButton#serverListControl:hover {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
-}
-
-QPushButton:pressed,
-QToolButton#serverListControl:pressed {
-    background-color: #cbd5e1;
 }
 
 /* Menus & Status Bar */

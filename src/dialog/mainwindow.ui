@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>480</width>
-    <height>470</height>
+    <width>430</width>
+    <height>455</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -21,14 +21,14 @@
   </property>
   <property name="minimumSize">
    <size>
-    <width>460</width>
-    <height>450</height>
+    <width>420</width>
+    <height>445</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
-    <width>560</width>
-    <height>560</height>
+    <width>480</width>
+    <height>520</height>
    </size>
   </property>
   <property name="windowIcon">
@@ -152,6 +152,24 @@
        </item>
        <item>
         <widget class="QLabel" name="cmruStatusPill">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>26</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>28</height>
+          </size>
+         </property>
          <property name="text">
           <string>ยังไม่ได้เชื่อมต่อ</string>
          </property>
@@ -227,57 +245,91 @@
          <number>10</number>
         </property>
         <item>
-         <layout class="QHBoxLayout" name="horizontalLayout_Profiles" stretch="0,0,4,0">
+         <widget class="QWidget" name="serverProfileContainer">
+          <property name="visible">
+           <bool>false</bool>
+          </property>
+          <layout class="QHBoxLayout" name="horizontalLayout_Profiles" stretch="0,0,4,0">
+           <property name="spacing">
+            <number>8</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="iconLabel">
+             <property name="minimumSize">
+              <size>
+               <width>24</width>
+               <height>24</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>28</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="scaledContents">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="serverLabel">
+             <property name="text">
+              <string>เซิร์ฟเวอร์:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="serverList">
+             <property name="editable">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QToolButton" name="serverListControl">
+             <property name="whatsThis">
+              <string>Edit</string>
+             </property>
+             <property name="text">
+              <string>ตั้งค่า</string>
+             </property>
+             <property name="popupMode">
+              <enum>QToolButton::InstantPopup</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="cardHeadingLayout">
           <property name="spacing">
-           <number>8</number>
+           <number>2</number>
           </property>
           <item>
-           <widget class="QLabel" name="iconLabel">
-            <property name="minimumSize">
-             <size>
-              <width>24</width>
-              <height>24</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>28</width>
-              <height>28</height>
-             </size>
-            </property>
-            <property name="scaledContents">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="serverLabel">
+           <widget class="QLabel" name="cmruCardTitle">
             <property name="text">
-             <string>เซิร์ฟเวอร์:</string>
+             <string>เข้าสู่ระบบเครือข่ายมหาวิทยาลัย</string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QComboBox" name="serverList">
-            <property name="editable">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QToolButton" name="serverListControl">
-            <property name="whatsThis">
-             <string>Edit</string>
-            </property>
+           <widget class="QLabel" name="cmruGatewayCaption">
             <property name="text">
-             <string>ตั้งค่า</string>
-            </property>
-            <property name="icon">
-             <iconset resource="../openconnect-gui.qrc">
-              <normaloff>:/images/profiles.png</normaloff>:/images/profiles.png</iconset>
-            </property>
-            <property name="popupMode">
-             <enum>QToolButton::InstantPopup</enum>
+             <string>Gateway: sslvpn.cmru.ac.th:8443 · SSL VPN</string>
             </property>
            </widget>
           </item>
@@ -292,6 +344,12 @@
         </item>
         <item>
          <widget class="QLineEdit" name="usernameEdit">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>38</height>
+           </size>
+          </property>
           <property name="placeholderText">
            <string>รหัสนักศึกษา หรือ อีเมลอาจารย์</string>
           </property>
@@ -344,6 +402,12 @@
           </property>
           <item>
            <widget class="QLineEdit" name="passwordEdit">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>38</height>
+             </size>
+            </property>
             <property name="echoMode">
              <enum>QLineEdit::Password</enum>
             </property>
@@ -354,6 +418,12 @@
           </item>
           <item>
            <widget class="QPushButton" name="showPasswordButton">
+            <property name="minimumSize">
+             <size>
+              <width>64</width>
+              <height>38</height>
+             </size>
+            </property>
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
             </property>
@@ -381,29 +451,33 @@
           </property>
           <item>
            <widget class="QPushButton" name="connectionButton">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>42</height>
+             </size>
+            </property>
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
             </property>
             <property name="text">
              <string>เชื่อมต่อ VPN (Connect)</string>
             </property>
-            <property name="icon">
-             <iconset resource="../openconnect-gui.qrc">
-              <normaloff>:/images/network-wired.png</normaloff>:/images/network-wired.png</iconset>
-            </property>
            </widget>
           </item>
           <item>
            <widget class="QPushButton" name="viewLogButton">
+            <property name="minimumSize">
+             <size>
+              <width>82</width>
+              <height>42</height>
+             </size>
+            </property>
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
             </property>
             <property name="text">
              <string>ดู Log</string>
-            </property>
-            <property name="icon">
-             <iconset resource="../openconnect-gui.qrc">
-              <normaloff>:/images/edit-find.png</normaloff>:/images/edit-find.png</iconset>
             </property>
            </widget>
           </item>
@@ -563,7 +637,7 @@
   <rect>
    <x>0</x>
    <y>0</y>
-   <width>480</width>
+   <width>430</width>
    <height>23</height>
   </rect>
  </property>
@@ -571,17 +645,6 @@
     <property name="title">
      <string>&amp;File</string>
     </property>
-    <widget class="QMenu" name="menuProfiles">
-     <property name="title">
-      <string>&amp;Profiles</string>
-     </property>
-     <addaction name="actionNewProfile"/>
-     <addaction name="actionNewProfileAdvanced"/>
-     <addaction name="actionEditSelectedProfile"/>
-     <addaction name="actionRemoveSelectedProfile"/>
-    </widget>
-    <addaction name="menuProfiles"/>
-    <addaction name="separator"/>
     <addaction name="actionQuit"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
