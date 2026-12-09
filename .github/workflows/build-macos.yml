@@ -42,9 +42,18 @@ jobs:
           echo "Using OpenConnect at: $OPENCONNECT_PATH"
 
           mkdir -p build
+          VPNC_SCRIPT="$(brew --prefix)/etc/vpnc/vpnc-script"
+          if [ ! -f "$VPNC_SCRIPT" ]; then
+            VPNC_SCRIPT="$PWD/build/vpnc-script"
+            curl -fsSL -o "$VPNC_SCRIPT" https://gitlab.com/openconnect/vpnc-scripts/-/raw/master/vpnc-script
+            chmod +x "$VPNC_SCRIPT"
+          fi
+          echo "Using vpnc-script at: $VPNC_SCRIPT"
+
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$QT_PATH;$OPENCONNECT_PATH" \
+            -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" \
             -DPROJ_GNUTLS_DEBUG=OFF
 
       - name: Compile CMRU VPN Application Bundle

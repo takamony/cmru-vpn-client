@@ -10,35 +10,39 @@ if(IS_DIRECTORY ${GIT_ROOT_DIR}/.git)
         OUTPUT_VARIABLE GIT_COM_ID
     )
     if(NOT ${res_var} EQUAL 0)
-        set(GIT_COMMIT_ID "?.?.?-unknown")
-        message(WARNING "Git failed (not a repo, or no tags). Build will not contain git revision info.")
-    endif()
-    string(REGEX REPLACE "\n$" "" GIT_COMMIT_ID ${GIT_COM_ID})
-    string(REGEX REPLACE "^v" "" GIT_COMMIT_ID ${GIT_COMMIT_ID})
-
-    # check number of digits in version string
-    string(REPLACE "." ";" GIT_COMMIT_ID_VLIST ${GIT_COMMIT_ID})
-    list(LENGTH GIT_COMMIT_ID_VLIST GIT_COMMIT_ID_VLIST_COUNT)
-
-    # no.: major
-    string(REGEX REPLACE "^v([0-9]+)\\..*" "\\1" VERSION_MAJOR "${GIT_COMMIT_ID}")
-    # no.: minor
-    string(REGEX REPLACE "^v[0-9]+\\.([0-9]+).*" "\\1" VERSION_MINOR "${GIT_COMMIT_ID}")
-
-    if(${GIT_COMMIT_ID_VLIST_COUNT} STREQUAL "2")
-        # no. patch
-        set(VERSION_PATCH "0")
-        # SHA1 string + git 'dirty' flag
-        string(REGEX REPLACE "^v[0-9]+\\.[0-9]+(.*)" "\\1" VERSION_SHA1 "${GIT_COMMIT_ID}")
+        message(WARNING "Git failed (not a repo, or no tags). Falling back to CMake PROJECT_VERSION (${PROJECT_VERSION}).")
+        set(VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
+        set(VERSION_MINOR "${PROJECT_VERSION_MINOR}")
+        set(VERSION_PATCH "${PROJECT_VERSION_PATCH}")
+        set(VERSION_SHA1 "")
     else()
-        # no. patch
-        string(REGEX REPLACE "^v[0-9]+\\.[0-9]+\\.([0-9]+).*" "\\1" VERSION_PATCH "${GIT_COMMIT_ID}")
-        # SHA1 string + git 'dirty' flag
-        string(REGEX REPLACE "^v[0-9]+\\.[0-9]+\\.[0-9]+(.*)" "\\1" VERSION_SHA1 "${GIT_COMMIT_ID}")
-    endif()
+        string(REGEX REPLACE "\n$" "" GIT_COMMIT_ID "${GIT_COM_ID}")
+        string(REGEX REPLACE "^v" "" GIT_COMMIT_ID "${GIT_COMMIT_ID}")
 
-    set(PROJECT_VERSION "${GIT_COMMIT_ID}")
-    message(STATUS "Version: ${PROJECT_VERSION} [git]")
+        # check number of digits in version string
+        string(REPLACE "." ";" GIT_COMMIT_ID_VLIST "${GIT_COMMIT_ID}")
+        list(LENGTH GIT_COMMIT_ID_VLIST GIT_COMMIT_ID_VLIST_COUNT)
+
+        # no.: major
+        string(REGEX REPLACE "^([0-9]+)\\..*" "\\1" VERSION_MAJOR "${GIT_COMMIT_ID}")
+        # no.: minor
+        string(REGEX REPLACE "^[0-9]+\\.([0-9]+).*" "\\1" VERSION_MINOR "${GIT_COMMIT_ID}")
+
+        if(${GIT_COMMIT_ID_VLIST_COUNT} STREQUAL "2")
+            # no. patch
+            set(VERSION_PATCH "0")
+            # SHA1 string + git 'dirty' flag
+            string(REGEX REPLACE "^[0-9]+\\.[0-9]+(.*)" "\\1" VERSION_SHA1 "${GIT_COMMIT_ID}")
+        else()
+            # no. patch
+            string(REGEX REPLACE "^[0-9]+\\.[0-9]+\\.([0-9]+).*" "\\1" VERSION_PATCH "${GIT_COMMIT_ID}")
+            # SHA1 string + git 'dirty' flag
+            string(REGEX REPLACE "^[0-9]+\\.[0-9]+\\.[0-9]+(.*)" "\\1" VERSION_SHA1 "${GIT_COMMIT_ID}")
+        endif()
+
+        set(PROJECT_VERSION "${GIT_COMMIT_ID}")
+        message(STATUS "Version: ${PROJECT_VERSION} [git]")
+    endif()
 else()
     message(STATUS "Version: ${PROJECT_VERSION} [cmake]")
 endif()

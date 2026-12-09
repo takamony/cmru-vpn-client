@@ -71,7 +71,14 @@ jobs:
       - name: Build & Package
         run: |
           QT_PATH=$(brew --prefix qt@6)
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DPROJ_GNUTLS_DEBUG=OFF
+          mkdir -p build
+          VPNC_SCRIPT="$(brew --prefix)/etc/vpnc/vpnc-script"
+          if [ ! -f "$VPNC_SCRIPT" ]; then
+            VPNC_SCRIPT="$PWD/build/vpnc-script"
+            curl -fsSL -o "$VPNC_SCRIPT" https://gitlab.com/openconnect/vpnc-scripts/-/raw/master/vpnc-script
+            chmod +x "$VPNC_SCRIPT"
+          fi
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" -DPROJ_GNUTLS_DEBUG=OFF
           cmake --build build --config Release -j$(sysctl -n hw.ncpu)
           QT_BIN=$(brew --prefix qt@6)/bin
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
@@ -104,7 +111,14 @@ jobs:
       - name: Build & Package
         run: |
           QT_PATH=$(brew --prefix qt@6)
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DPROJ_GNUTLS_DEBUG=OFF
+          mkdir -p build
+          VPNC_SCRIPT="$(brew --prefix)/etc/vpnc/vpnc-script"
+          if [ ! -f "$VPNC_SCRIPT" ]; then
+            VPNC_SCRIPT="$PWD/build/vpnc-script"
+            curl -fsSL -o "$VPNC_SCRIPT" https://gitlab.com/openconnect/vpnc-scripts/-/raw/master/vpnc-script
+            chmod +x "$VPNC_SCRIPT"
+          fi
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DOPENCONNECT_VPNC_SCRIPT="$VPNC_SCRIPT" -DPROJ_GNUTLS_DEBUG=OFF
           cmake --build build --config Release -j$(sysctl -n hw.ncpu)
           QT_BIN=$(brew --prefix qt@6)/bin
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)

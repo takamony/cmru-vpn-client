@@ -31,14 +31,26 @@ if(CMAKE_CROSSCOMPILING OR NOT WIN32)
 		)
 		if(OPENCONNECT_EXECUTABLE)
 			if(APPLE)
-				# Homebrew custom openconnect (bottle) installation
-				execute_process(
-					COMMAND dirname ${OPENCONNECT_EXECUTABLE}
-					OUTPUT_VARIABLE output
-					ERROR_VARIABLE output
-				)
-				string(STRIP ${output} output)
-				set(OPENCONNECT_VPNC_SCRIPT "${output}/../etc/vpnc/vpnc-script")
+				if(DEFINED OPENCONNECT_VPNC_SCRIPT AND EXISTS "${OPENCONNECT_VPNC_SCRIPT}")
+					# Use caller-provided vpnc-script path
+				else()
+					# Homebrew custom openconnect (bottle) installation
+					execute_process(
+						COMMAND dirname ${OPENCONNECT_EXECUTABLE}
+						OUTPUT_VARIABLE output
+						ERROR_VARIABLE output
+					)
+					string(STRIP "${output}" output)
+					if(EXISTS "${output}/../etc/vpnc/vpnc-script")
+						set(OPENCONNECT_VPNC_SCRIPT "${output}/../etc/vpnc/vpnc-script")
+					elseif(EXISTS "/opt/homebrew/etc/vpnc/vpnc-script")
+						set(OPENCONNECT_VPNC_SCRIPT "/opt/homebrew/etc/vpnc/vpnc-script")
+					elseif(EXISTS "/usr/local/etc/vpnc/vpnc-script")
+						set(OPENCONNECT_VPNC_SCRIPT "/usr/local/etc/vpnc/vpnc-script")
+					else()
+						set(OPENCONNECT_VPNC_SCRIPT "${output}/../etc/vpnc/vpnc-script")
+					endif()
+				endif()
 			else()
 				execute_process(
 					COMMAND ${OPENCONNECT_EXECUTABLE} -help
