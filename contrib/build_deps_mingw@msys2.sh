@@ -11,13 +11,23 @@
 SAVE_PWD=$(pwd)
 BUILD_DIR="${BUILD_DIR:-build-$MSYSTEM}"
 
-if [ "$MSYSTEM" == "MINGW64" ]; then
+if [ "$MSYSTEM" == "UCRT64" ]; then
     export BUILD_ARCH=x86_64
+    export PKG_PREFIX=mingw-w64-ucrt-x86_64
+    export MINGW_PREFIX=/ucrt64
+    export PKG_VARIANT=MINGW64
+    WINTUN_ARCH=amd64
+elif [ "$MSYSTEM" == "MINGW64" ]; then
+    export BUILD_ARCH=x86_64
+    export PKG_PREFIX=mingw-w64-x86_64
     export MINGW_PREFIX=/mingw64
+    export PKG_VARIANT=MINGW64
     WINTUN_ARCH=amd64
 elif [ "$MSYSTEM" == "MINGW32" ]; then
     export BUILD_ARCH=i686
+    export PKG_PREFIX=mingw-w64-i686
     export MINGW_PREFIX=/mingw32
+    export PKG_VARIANT=MINGW32
     WINTUN_ARCH=x86
 else
     echo "Unknown MSYS2 build environment..."
@@ -73,29 +83,32 @@ pacman --needed --noconfirm -S \
     p7zip \
     base-devel \
     autotools \
-    mingw-w64-x86_64-toolchain \
-    mingw-w64-x86_64-jq \
-    mingw-w64-${BUILD_ARCH}-gcc \
-    mingw-w64-${BUILD_ARCH}-make \
-    mingw-w64-${BUILD_ARCH}-gnutls \
-    mingw-w64-${BUILD_ARCH}-libidn2 \
-    mingw-w64-${BUILD_ARCH}-libunistring \
-    mingw-w64-${BUILD_ARCH}-nettle \
-    mingw-w64-${BUILD_ARCH}-gmp \
-    mingw-w64-${BUILD_ARCH}-p11-kit \
-    mingw-w64-${BUILD_ARCH}-zlib \
-    mingw-w64-${BUILD_ARCH}-libxml2 \
-    mingw-w64-${BUILD_ARCH}-zlib \
-    mingw-w64-${BUILD_ARCH}-lz4 \
-    mingw-w64-${BUILD_ARCH}-nsis \
-    mingw-w64-${BUILD_ARCH}-libproxy
+    ${PKG_PREFIX}-toolchain \
+    ${PKG_PREFIX}-jq \
+    ${PKG_PREFIX}-gcc \
+    ${PKG_PREFIX}-make \
+    ${PKG_PREFIX}-gnutls \
+    ${PKG_PREFIX}-libidn2 \
+    ${PKG_PREFIX}-libunistring \
+    ${PKG_PREFIX}-nettle \
+    ${PKG_PREFIX}-gmp \
+    ${PKG_PREFIX}-p11-kit \
+    ${PKG_PREFIX}-zlib \
+    ${PKG_PREFIX}-libxml2 \
+    ${PKG_PREFIX}-lz4 \
+    ${PKG_PREFIX}-nsis \
+    ${PKG_PREFIX}-libproxy
 
 #openconnect compilation is broken on recent versions (>=2.12) of libxml2 because of header reorg
 #(see https://gitlab.com/openconnect/openconnect/-/issues/685)
 #
 #use latest 2.11 version until openconnect is fixed
 #TODO remove the following line after bumping OC_TAG (hopefully to v9.13)
-pacman --needed --noconfirm -U https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libxml2-2.11.6-1-any.pkg.tar.zst
+if [ "$MSYSTEM" == "MINGW64" ]; then
+    pacman --needed --noconfirm -U https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libxml2-2.11.6-1-any.pkg.tar.zst || true
+elif [ "$MSYSTEM" == "UCRT64" ]; then
+    pacman --needed --noconfirm -U https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxml2-2.11.6-1-any.pkg.tar.zst || true
+fi
 
 set +e
 
@@ -110,7 +123,7 @@ if [ "x$BUILD_STOKEN" = "xno" ]; then
     echo " Installing stoken..."
     echo "======================================================================="
     pacman --needed --noconfirm -S \
-        mingw-w64-${BUILD_ARCH}-stoken
+        ${PKG_PREFIX}-stoken
 else
     echo "======================================================================="
     echo " Building stoken..."
@@ -151,7 +164,7 @@ git reset --hard ${OC_TAG}
 
 set -e
 echo "hash:"
-git rev-parse --short HEAD | tee ../openconnect-${OC_TAG}_$MSYSTEM.hash
+git rev-parse --short HEAD | tee ../openconnect-${OC_TAG}_${PKG_VARIANT}.hash
 
 # For openconnect we need wintun locally to avoid downloading
 # which is unreliable.
@@ -200,7 +213,7 @@ cp ${MINGW_PREFIX}/bin/libnettle-8.dll .
 cp ${MINGW_PREFIX}/bin/libp11-kit-0.dll .
 cp ${MINGW_PREFIX}/bin/libtasn1-6.dll .
 cp ${MINGW_PREFIX}/bin/libwinpthread-1.dll .
-cp ${MINGW_PREFIX}/bin/libxml2-2.dll .
+cp ${MINGW_PREFIX}/bin/libxml2-*.dll .
 cp ${MINGW_PREFIX}/bin/zlib1.dll .
 cp ${MINGW_PREFIX}/bin/libstoken-1.dll .
 cp ${MINGW_PREFIX}/bin/liblz4.dll .
@@ -276,10 +289,10 @@ cd ../../
 export MINGW_PREFIX=
 
 cd pkg/nsis
-7za a -tzip -mx=9 -sdel ../../openconnect-${OC_TAG}_$MSYSTEM.zip *
+7za a -tzip -mx=9 -sdel ../../openconnect-${OC_TAG}_${PKG_VARIANT}.zip *
 cd ../
 rmdir -v nsis
-7za a -tzip -mx=9 -sdel ../openconnect-devel-${OC_TAG}_$MSYSTEM.zip *
+7za a -tzip -mx=9 -sdel ../openconnect-devel-${OC_TAG}_${PKG_VARIANT}.zip *
 cd ../
 
 set +e
@@ -300,28 +313,28 @@ fi
 set -e
 
 echo "List of system-wide used packages versions:" \
-    > openconnect-${OC_TAG}_$MSYSTEM.txt
+    > openconnect-${OC_TAG}_${PKG_VARIANT}.txt
 echo "openconnect-${OC_TAG}" \
-    >> openconnect-${OC_TAG}_$MSYSTEM.txt
+    >> openconnect-${OC_TAG}_${PKG_VARIANT}.txt
 echo "stoken-${STOKEN_TAG}" \
-    >> openconnect-${OC_TAG}_$MSYSTEM.txt
+    >> openconnect-${OC_TAG}_${PKG_VARIANT}.txt
 pacman -Q \
-    mingw-w64-${BUILD_ARCH}-gnutls \
-    mingw-w64-${BUILD_ARCH}-libidn2 \
-    mingw-w64-${BUILD_ARCH}-libunistring \
-    mingw-w64-${BUILD_ARCH}-nettle \
-    mingw-w64-${BUILD_ARCH}-gmp \
-    mingw-w64-${BUILD_ARCH}-p11-kit \
-    mingw-w64-${BUILD_ARCH}-libxml2 \
-    mingw-w64-${BUILD_ARCH}-zlib \
-    mingw-w64-${BUILD_ARCH}-lz4 \
-    mingw-w64-${BUILD_ARCH}-libproxy \
-    >> openconnect-${OC_TAG}_$MSYSTEM.txt
+    ${PKG_PREFIX}-gnutls \
+    ${PKG_PREFIX}-libidn2 \
+    ${PKG_PREFIX}-libunistring \
+    ${PKG_PREFIX}-nettle \
+    ${PKG_PREFIX}-gmp \
+    ${PKG_PREFIX}-p11-kit \
+    ${PKG_PREFIX}-libxml2 \
+    ${PKG_PREFIX}-zlib \
+    ${PKG_PREFIX}-lz4 \
+    ${PKG_PREFIX}-libproxy \
+    >> openconnect-${OC_TAG}_${PKG_VARIANT}.txt
 
-sha512sum.exe openconnect-${OC_TAG}_$MSYSTEM.zip > openconnect-${OC_TAG}_$MSYSTEM.zip.sha512
-sha512sum.exe openconnect-devel-${OC_TAG}_$MSYSTEM.zip > openconnect-devel-${OC_TAG}_$MSYSTEM.zip.sha512
+sha512sum.exe openconnect-${OC_TAG}_${PKG_VARIANT}.zip > openconnect-${OC_TAG}_${PKG_VARIANT}.zip.sha512
+sha512sum.exe openconnect-devel-${OC_TAG}_${PKG_VARIANT}.zip > openconnect-devel-${OC_TAG}_${PKG_VARIANT}.zip.sha512
 
-mv -vu openconnect-*.zip openconnect-*.txt openconnect-*.zip.sha512 openconnect-${OC_TAG}_$MSYSTEM.hash ${ROOT_DIR}/external
+mv -vu openconnect-*.zip openconnect-*.txt openconnect-*.zip.sha512 openconnect-${OC_TAG}_${PKG_VARIANT}.hash ${ROOT_DIR}/external
 
 set +e
 

@@ -34,6 +34,12 @@ else
     export OC_TAG=v9.12
 fi
 
+if [ "$MSYSTEM" == "UCRT64" ]; then
+    PKG_PREFIX=mingw-w64-ucrt-x86_64
+else
+    PKG_PREFIX=mingw-w64-x86_64
+fi
+
 echo "======================================================================="
 echo " Installing Signing dependencies..."
 echo "======================================================================="
@@ -42,8 +48,8 @@ pacman --needed --noconfirm -S \
 	zip \
 	unzip \
 	coreutils \
-	mingw-w64-x86_64-jq \
-	mingw-w64-x86_64-curl
+	${PKG_PREFIX}-jq \
+	${PKG_PREFIX}-curl
 
 if [ -z "$QT6" ];then
     echo "======================================================================="
@@ -51,10 +57,10 @@ if [ -z "$QT6" ];then
     echo "======================================================================="
 
     pacman --needed --noconfirm -S \
-        mingw-w64-x86_64-cmake \
-        mingw-w64-x86_64-nsis \
-        mingw-w64-x86_64-qt6-base \
-        mingw-w64-x86_64-qt6-scxml
+        ${PKG_PREFIX}-cmake \
+        ${PKG_PREFIX}-nsis \
+        ${PKG_PREFIX}-qt6-base \
+        ${PKG_PREFIX}-qt6-scxml
 fi
 
 echo "======================================================================="
