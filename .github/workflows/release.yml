@@ -13,24 +13,25 @@ jobs:
   build-windows:
     name: Build Windows x64
     runs-on: windows-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
             git make diffutils tar zip unzip
-            mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-nsis
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-scxml
-            mingw-w64-x86_64-gnutls
-            mingw-w64-x86_64-libxml2
-            mingw-w64-x86_64-jq
-            mingw-w64-x86_64-curl
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-scxml
+            mingw-w64-ucrt-x86_64-gnutls
+            mingw-w64-ucrt-x86_64-libxml2
+            mingw-w64-ucrt-x86_64-jq
+            mingw-w64-ucrt-x86_64-curl
       - name: Build
         shell: msys2 {0}
         run: |
@@ -54,14 +55,23 @@ jobs:
   build-macos-arm64:
     name: Build macOS (Apple Silicon)
     runs-on: macos-14
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: brew update && brew install qt@6 openconnect cmake ninja gnutls libxml2
+        run: |
+          PKGS="qt@6 openconnect gnutls"
+          command -v cmake >/dev/null || PKGS="$PKGS cmake"
+          command -v ninja >/dev/null || PKGS="$PKGS ninja"
+          brew install $PKGS
       - name: Build & Package
         run: |
           QT_PATH=$(brew --prefix qt@6)
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)"
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DPROJ_GNUTLS_DEBUG=OFF
           cmake --build build --config Release -j$(sysctl -n hw.ncpu)
           QT_BIN=$(brew --prefix qt@6)/bin
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
@@ -69,7 +79,7 @@ jobs:
           codesign --deep --force --verify --verbose --sign - "$APP_PATH"
           mkdir -p dist
           hdiutil create -volname "CMRU VPN" -srcfolder "$APP_PATH" -ov -format UDZO dist/CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg
-          cd dist && sha256sum CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg > CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg.sha256
+          cd dist && shasum -a 256 CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg > CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos-arm64
@@ -77,15 +87,24 @@ jobs:
 
   build-macos-intel:
     name: Build macOS (Intel)
-    runs-on: macos-13
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: brew update && brew install qt@6 openconnect cmake ninja gnutls libxml2
+        run: |
+          PKGS="qt@6 openconnect gnutls"
+          command -v cmake >/dev/null || PKGS="$PKGS cmake"
+          command -v ninja >/dev/null || PKGS="$PKGS ninja"
+          brew install $PKGS
       - name: Build & Package
         run: |
           QT_PATH=$(brew --prefix qt@6)
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)"
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_PATH;$(brew --prefix openconnect)" -DPROJ_GNUTLS_DEBUG=OFF
           cmake --build build --config Release -j$(sysctl -n hw.ncpu)
           QT_BIN=$(brew --prefix qt@6)/bin
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
@@ -93,7 +112,7 @@ jobs:
           codesign --deep --force --verify --verbose --sign - "$APP_PATH"
           mkdir -p dist
           hdiutil create -volname "CMRU VPN" -srcfolder "$APP_PATH" -ov -format UDZO dist/CMRU-VPN-1.6.2-macOS-Intel.dmg
-          cd dist && sha256sum CMRU-VPN-1.6.2-macOS-Intel.dmg > CMRU-VPN-1.6.2-macOS-Intel.dmg.sha256
+          cd dist && shasum -a 256 CMRU-VPN-1.6.2-macOS-Intel.dmg > CMRU-VPN-1.6.2-macOS-Intel.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos-intel
@@ -118,20 +137,20 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          name: "CMRU VPN Client v1.6.2"
+          name: "CMRU VPN Client ${{ github.ref_name }}"
           body: |
             ## CMRU Secure VPN Client (Chiang Mai Rajabhat University)
             Official VPN Client for Chiang Mai Rajabhat University students and faculty.
-            
+
             ### Pre-configured Settings:
             - **Gateway:** `sslvpn.cmru.ac.th:8443`
             - **Protocol:** AnyConnect SSL VPN
             - **Authentication:** CMRU Account Credentials
-            
+
             ### Downloads:
             - **Windows (x64):** `CMRU-VPN-1.6.2-Setup.exe`
             - **macOS (Apple Silicon M1/M2/M3/M4):** `CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg`
             - **macOS (Intel):** `CMRU-VPN-1.6.2-macOS-Intel.dmg`
-            
+
             *Note for macOS users:* If Gatekeeper prompts on first launch, go to System Settings > Privacy & Security > click "Open Anyway", or run `xattr -rd com.apple.quarantine /Applications/CMRU-VPN.app`.
           files: dist-all/*

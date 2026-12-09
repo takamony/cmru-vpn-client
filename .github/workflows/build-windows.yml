@@ -1,4 +1,4 @@
-name: Build CMRU VPN for Windows
+name: Build CMRU VPN Client (Windows x64)
 
 on:
   push:
@@ -7,10 +7,15 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows:
     name: Windows x64 (NSIS Installer)
     runs-on: windows-latest
+    timeout-minutes: 35
 
     steps:
       - name: Checkout Source Code
@@ -21,7 +26,7 @@ jobs:
       - name: Setup MSYS2 and MinGW-w64 Toolchain
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
             git
@@ -30,16 +35,16 @@ jobs:
             tar
             zip
             unzip
-            mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-nsis
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-scxml
-            mingw-w64-x86_64-gnutls
-            mingw-w64-x86_64-libxml2
-            mingw-w64-x86_64-jq
-            mingw-w64-x86_64-curl
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-scxml
+            mingw-w64-ucrt-x86_64-gnutls
+            mingw-w64-ucrt-x86_64-libxml2
+            mingw-w64-ucrt-x86_64-jq
+            mingw-w64-ucrt-x86_64-curl
 
       - name: Build Dependencies
         shell: msys2 {0}
