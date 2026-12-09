@@ -280,5 +280,5 @@ install(CODE "
         set(BU_CHMOD_BUNDLE_ITEMS on)
     endif()
     fixup_bundle(\"${APPS}\" \"${additionalLib}\" \"${libSearchDirs}\")
-    " DESTINATION . COMPONENT App
+    " COMPONENT App
 )
