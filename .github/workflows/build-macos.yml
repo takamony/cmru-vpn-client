@@ -1,0 +1,100 @@
+name: Build CMRU VPN for macOS
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-13
+            arch: x86_64
+            target_name: Intel
+          - os: macos-14
+            arch: arm64
+            target_name: AppleSilicon
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install macOS Dependencies via Homebrew
+        run: |
+          brew update
+          brew install qt@6 openconnect cmake ninja gnutls libxml2 create-dmg || true
+
+      - name: Configure CMake
+        run: |
+          QT_PATH=$(brew --prefix qt@6)
+          OPENCONNECT_PATH=$(brew --prefix openconnect)
+          echo "Using Qt6 at: $QT_PATH"
+          echo "Using OpenConnect at: $OPENCONNECT_PATH"
+          
+          mkdir -p build
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_PATH;$OPENCONNECT_PATH" \
+            -DPROJ_GNUTLS_DEBUG=OFF
+
+      - name: Compile CMRU VPN Application Bundle
+        run: |
+          cmake --build build --config Release -j$(sysctl -n hw.ncpu)
+
+      - name: Deploy Qt Frameworks (macdeployqt) & Ad-hoc Code Sign
+        run: |
+          QT_BIN=$(brew --prefix qt@6)/bin
+          APP_PATH="build/bin/CMRU-VPN.app"
+          if [ ! -d "$APP_PATH" ]; then
+            APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
+          fi
+          echo "Found app bundle at: $APP_PATH"
+
+          # Bundle all Qt dependencies
+          $QT_BIN/macdeployqt "$APP_PATH" -always-overwrite -verbose=1
+
+          # Ad-hoc code signing for Gatekeeper mitigation
+          codesign --deep --force --verify --verbose --sign - "$APP_PATH"
+
+      - name: Package into DMG Disk Image
+        run: |
+          APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
+          mkdir -p dist
+          DMG_NAME="CMRU-VPN-1.6.2-macOS-${{ matrix.target_name }}.dmg"
+          
+          # Use create-dmg or CPack
+          if command -v create-dmg &> /dev/null; then
+            create-dmg \
+              --volname "CMRU VPN Installer" \
+              --window-pos 200 120 \
+              --window-size 600 400 \
+              --icon-size 100 \
+              --icon "CMRU-VPN.app" 175 190 \
+              --app-drop-link 425 190 \
+              --hide-extension "CMRU-VPN.app" \
+              "dist/$DMG_NAME" \
+              "$(dirname "$APP_PATH")" || \
+            hdiutil create -volname "CMRU VPN" -srcfolder "$APP_PATH" -ov -format UDZO "dist/$DMG_NAME"
+          else
+            hdiutil create -volname "CMRU VPN" -srcfolder "$APP_PATH" -ov -format UDZO "dist/$DMG_NAME"
+          fi
+
+          cd dist
+          sha256sum "$DMG_NAME" > "$DMG_NAME.sha256"
+          echo "Created DMG: $DMG_NAME"
+
+      - name: Upload macOS DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CMRU-VPN-macOS-${{ matrix.target_name }}
+          path: dist/*
+          if-no-files-found: error

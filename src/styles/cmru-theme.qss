@@ -1,0 +1,299 @@
+/* ==========================================================================
+   CMRU VPN Desktop Client (Qt6) - Institutional Navy & Subtle Gold
+   ========================================================================== */
+
+QMainWindow,
+QDialog,
+QWidget#centralWidget {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: "Segoe UI", -apple-system, "SF Pro Text", "Noto Sans Thai", sans-serif;
+    font-size: 13px;
+}
+
+/* Institutional Navy Masthead Banner */
+QFrame#cmruHeaderBanner {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 1,
+        stop: 0 #0b192f,
+        stop: 0.55 #142c52,
+        stop: 1 #1e3a5f
+    );
+    border-bottom: 1px solid #0b192f;
+}
+
+QLabel#cmruLogoBadge {
+    background-color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    padding: 4px;
+}
+
+QLabel#cmruBrandTitle {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    background: transparent;
+}
+
+QLabel#cmruBrandSubtitle {
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 500;
+    background: transparent;
+}
+
+/* Dynamic Connection Status Pill */
+QLabel#cmruStatusPill {
+    border-radius: 11px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+QLabel#cmruStatusPill[vpnState="disconnected"] {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+QLabel#cmruStatusPill[vpnState="connecting"] {
+    background-color: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+}
+
+QLabel#cmruStatusPill[vpnState="connected"] {
+    background-color: rgba(16, 185, 129, 0.22);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, 0.5);
+}
+
+/* Card Tab Container */
+QTabWidget::pane {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-top: 6px;
+    padding: 6px;
+}
+
+QTabBar::tab {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 14px;
+    margin-right: 6px;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+QTabBar::tab:hover:!selected {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+QTabBar::tab:selected {
+    background-color: #ffffff;
+    color: #1e3a5f;
+    border: 1px solid #bfdbfe;
+    font-weight: 700;
+}
+
+/* Form Labels & Monospace Telemetry Values */
+QLabel {
+    color: #334155;
+    background: transparent;
+}
+
+QLabel#serverLabel {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+QLabel#ipV4Label,
+QLabel#ipV6Label,
+QLabel#dnsLabel,
+QLabel#cipherCSTPLabel,
+QLabel#cipherDTLSLabel,
+QLabel#uploadLabel,
+QLabel#downloadLabel {
+    color: #0f172a;
+    font-family: "Consolas", "SF Mono", "Menlo", monospace;
+    font-weight: 600;
+}
+
+/* Inputs */
+QComboBox,
+QLineEdit,
+QPlainTextEdit,
+QTextEdit {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 10px;
+    selection-background-color: #1e3a5f;
+    selection-color: #ffffff;
+}
+
+QComboBox:hover,
+QLineEdit:hover {
+    border-color: #94a3b8;
+}
+
+QComboBox:focus,
+QLineEdit:focus,
+QPlainTextEdit:focus,
+QTextEdit:focus {
+    border: 1px solid #1e3a5f;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 24px;
+    border-left: 1px solid #e2e8f0;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    selection-background-color: #eff6ff;
+    selection-color: #1e3a5f;
+}
+
+/* Primary Connect / Disconnect CTA */
+QPushButton#connectionButton {
+    background-color: #1e3a5f;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 18px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+QPushButton#connectionButton:hover {
+    background-color: #162d4a;
+}
+
+QPushButton#connectionButton:pressed {
+    background-color: #0f2342;
+}
+
+QPushButton#connectionButton:disabled {
+    background-color: #94a3b8;
+    color: #f8fafc;
+}
+
+QPushButton#connectionButton[vpnState="connecting"] {
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+QPushButton#connectionButton[vpnState="connecting"]:hover {
+    background-color: #b45309;
+}
+
+QPushButton#connectionButton[vpnState="connected"] {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+QPushButton#connectionButton[vpnState="connected"]:hover {
+    background-color: #b91c1c;
+}
+
+/* Secondary Buttons & Profile Selector */
+QPushButton,
+QToolButton#serverListControl {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 600;
+}
+
+QPushButton:hover,
+QToolButton#serverListControl:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+QPushButton:pressed,
+QToolButton#serverListControl:pressed {
+    background-color: #cbd5e1;
+}
+
+/* Menus & Status Bar */
+QMenuBar {
+    background-color: #f8fafc;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 2px 4px;
+}
+
+QMenuBar::item {
+    background: transparent;
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+QMenuBar::item:selected {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+QMenu {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 6px 18px;
+    border-radius: 6px;
+}
+
+QMenu::item:selected {
+    background-color: #eff6ff;
+    color: #1e3a5f;
+}
+
+QStatusBar {
+    background-color: #f8fafc;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+}
+
+/* Subtle Scrollbars */
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: #cbd5e1;
+    border-radius: 4px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #94a3b8;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+}

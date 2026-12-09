@@ -1,0 +1,76 @@
+name: Build CMRU VPN for Windows
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Windows x64 (NSIS Installer)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup MSYS2 and MinGW-w64 Toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            make
+            diffutils
+            tar
+            zip
+            unzip
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-nsis
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-qt6-scxml
+            mingw-w64-x86_64-gnutls
+            mingw-w64-x86_64-libxml2
+            mingw-w64-x86_64-jq
+            mingw-w64-x86_64-curl
+
+      - name: Build Dependencies
+        shell: msys2 {0}
+        run: |
+          echo "Building OpenConnect core & 3rd party libraries..."
+          ./contrib/build_deps_mingw@msys2.sh
+
+      - name: Build CMRU VPN Client & Package Installer
+        shell: msys2 {0}
+        run: |
+          echo "Building and packaging CMRU VPN NSIS installer..."
+          export BUILD_TYPE=Release
+          export TARGET=package
+          ./contrib/build_mingw@msys2.sh
+
+      - name: Locate and Hash Installer Binary
+        shell: msys2 {0}
+        run: |
+          mkdir -p dist
+          find build* -maxdepth 3 -type f \( -name "CMRU-VPN*.exe" -o -name "openconnect-gui*.exe" \) -exec cp {} dist/ \;
+          cd dist
+          for f in *.exe; do
+            if [ -f "$f" ]; then
+              sha256sum "$f" > "$f.sha256"
+              echo "Built artifact: $f"
+            fi
+          done
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CMRU-VPN-Windows-x64
+          path: dist/*
+          if-no-files-found: error
