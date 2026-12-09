@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -40,10 +42,14 @@ jobs:
           export TARGET=package
           ./contrib/build_mingw@msys2.sh
           mkdir -p dist
-          find build* -maxdepth 3 -type f \( -name "CMRU-VPN*.exe" -o -name "openconnect-gui*.exe" \) -exec cp {} dist/ \;
+          find build* -maxdepth 3 -type f \( -name "CMRU-VPN*Setup*.exe" -o -name "openconnect-gui*.exe" \) -exec cp {} dist/ \;
           cd dist
-          INSTALLER=$(ls CMRU-VPN*.exe openconnect-gui*.exe 2>/dev/null | head -n 1)
-          if [ -n "$INSTALLER" ] && [ "$INSTALLER" != "CMRU-VPN-1.6.2-Setup.exe" ]; then
+          INSTALLER=$(find . -maxdepth 1 -type f -name "*.exe" | head -n 1 | sed 's|^\./||')
+          if [ -z "$INSTALLER" ]; then
+            echo "ERROR: No installer .exe found in dist/"
+            exit 1
+          fi
+          if [ "$INSTALLER" != "CMRU-VPN-1.6.2-Setup.exe" ]; then
             mv "$INSTALLER" CMRU-VPN-1.6.2-Setup.exe
           fi
           sha256sum CMRU-VPN-1.6.2-Setup.exe > CMRU-VPN-1.6.2-Setup.exe.sha256
