@@ -3,6 +3,7 @@
 add_custom_target(build_timestamp ALL)
 add_custom_command(
     TARGET build_timestamp
+    PRE_BUILD
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/src
     COMMAND ${CMAKE_COMMAND}
         -DINPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src

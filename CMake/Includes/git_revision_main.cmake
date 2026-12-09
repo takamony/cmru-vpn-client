@@ -7,6 +7,7 @@ endif()
 add_custom_target(git_revision ALL)
 add_custom_command(
     TARGET git_revision
+    PRE_BUILD
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/src
 
     COMMAND ${CMAKE_COMMAND}

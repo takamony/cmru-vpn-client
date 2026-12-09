@@ -79,6 +79,13 @@ add_executable(${PROJECT_NAME}
     ${${PROJECT_NAME}_RESOURCES}
 )
 
+if(TARGET spdlog-${spdlog-TAG})
+    add_dependencies(${PROJECT_NAME} spdlog-${spdlog-TAG})
+endif()
+if(TARGET qt-solutions-${qt-solutions-TAG})
+    add_dependencies(${PROJECT_NAME} qt-solutions-${qt-solutions-TAG})
+endif()
+
 if(MINGW)
     add_definitions(-DSPDLOG_WCHAR_FILENAMES)
 
@@ -193,29 +200,34 @@ get_filename_component(QT_LIBRARY_DIR ${QT_LIBRARY_DIR} PATH)
 list(APPEND libSearchDirs ${QT_LIBRARY_DIR})
 
 if(MINGW)
-    set(APPS "\${CMAKE_INSTALL_PREFIX}/${PROJECT_NAME}.exe")
+    set(APPS "\${CMAKE_INSTALL_PREFIX}/${PRODUCT_NAME_SHORT}.exe")
     list(APPEND libSearchDirs ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-    # Qt Platform Plugin
-    install(FILES
-        ${_qwindows_dll}
-        DESTINATION plugins/platforms
-        COMPONENT App
-    )
-    # Qt schannel plugin
-    install(FILES
-        ${_schannel_dll}
-        DESTINATION plugins/tls
-        COMPONENT App
-    )
+    set(additionalLib "")
+    if(_qwindows_dll)
+        # Qt Platform Plugin
+        install(FILES
+            ${_qwindows_dll}
+            DESTINATION plugins/platforms
+            COMPONENT App
+        )
+        list(APPEND additionalLib ${_qwindows_dll})
+    endif()
+    if(_schannel_dll)
+        # Qt schannel plugin
+        install(FILES
+            ${_schannel_dll}
+            DESTINATION plugins/tls
+            COMPONENT App
+        )
+    endif()
     install(FILES
         ${CMAKE_SOURCE_DIR}/nsis/qt.conf
         DESTINATION .
         COMPONENT App
     )
 
-    set(additionalLib ${_qwindows_dll})
-    if(NOT Qt6Core_VERSION STRLESS "6.0")
+    if(_qwinstyle_dylib)
         install(FILES
             ${_qwinstyle_dylib}
             DESTINATION plugins/styles
@@ -223,30 +235,30 @@ if(MINGW)
         )
     endif()
 elseif(APPLE)
-    set(APPS "\${CMAKE_INSTALL_PREFIX}/${PROJECT_NAME}.app")
+    set(APPS "\${CMAKE_INSTALL_PREFIX}/${PRODUCT_NAME_SHORT}.app")
     list(APPEND libSearchDirs "")
 
-    # Qt Platform Plugin
-    install(FILES
-        ${_qcocoa_dylib}
-        DESTINATION ${PROJECT_NAME}.app/Contents/PlugIns/platforms
-        COMPONENT App
-    )
-    set(additionalLib \${CMAKE_INSTALL_PREFIX}/${PROJECT_NAME}.app/Contents/PlugIns/platforms/libqcocoa.dylib)
-    if(NOT Qt6Core_VERSION STRLESS "6.0")
+    set(additionalLib "")
+    if(_qcocoa_dylib)
+        # Qt Platform Plugin
         install(FILES
-            ${_qmacstyle_dylib}
-            DESTINATION ${PROJECT_NAME}.app/Contents/PlugIns/styles
+            ${_qcocoa_dylib}
+            DESTINATION ${PRODUCT_NAME_SHORT}.app/Contents/PlugIns/platforms
             COMPONENT App
         )
-        set(additionalLib
-            ${additionalLib}
-            \${CMAKE_INSTALL_PREFIX}/${PROJECT_NAME}.app/Contents/PlugIns/styles/libqmacstyle.dylib
+        list(APPEND additionalLib \${CMAKE_INSTALL_PREFIX}/${PRODUCT_NAME_SHORT}.app/Contents/PlugIns/platforms/libqcocoa.dylib)
+    endif()
+    if(_qmacstyle_dylib)
+        install(FILES
+            ${_qmacstyle_dylib}
+            DESTINATION ${PRODUCT_NAME_SHORT}.app/Contents/PlugIns/styles
+            COMPONENT App
         )
+        list(APPEND additionalLib \${CMAKE_INSTALL_PREFIX}/${PRODUCT_NAME_SHORT}.app/Contents/PlugIns/styles/libqmacstyle.dylib)
     endif()
     install(FILES
         ${CMAKE_SOURCE_DIR}/bundle/qt.conf
-        DESTINATION ${PROJECT_NAME}.app/Contents/Resources
+        DESTINATION ${PRODUCT_NAME_SHORT}.app/Contents/Resources
         COMPONENT App
     )
 else()
