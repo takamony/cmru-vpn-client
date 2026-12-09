@@ -84,7 +84,7 @@ echo "======================================================================="
 echo " Compiling..."
 echo "======================================================================="
 CORES=$(getconf _NPROCESSORS_ONLN)
-cmake --build . --config "$BUILD_TYPE" -- -j${CORES}
+cmake --build . --config "$BUILD_TYPE" -- -j${CORES} || cmake --build . --config "$BUILD_TYPE" -- -j1
 
 echo "======================================================================="
 echo " Packaging..."
