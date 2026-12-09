@@ -162,6 +162,9 @@ set +e
 git clean -fdx
 git reset --hard ${OC_TAG}
 
+# Patch compat.c for modern MSYS2 UCRT64 headers (errno_t/size_t are in <stdlib.h>)
+sed -i 's|#include <sec_api/stdlib_s.h>|#include <stdlib.h>|g' compat.c
+
 set -e
 echo "hash:"
 git rev-parse --short HEAD | tee ../openconnect-${OC_TAG}_${PKG_VARIANT}.hash
@@ -203,13 +206,13 @@ mkdir -p pkg/nsis && cd pkg/nsis
 
 set -e
 
-cp ${MINGW_PREFIX}/bin/libffi-8.dll .
+cp ${MINGW_PREFIX}/bin/libffi-*.dll .
 cp ${MINGW_PREFIX}/bin/libgcc_*-1.dll .
 cp ${MINGW_PREFIX}/bin/libgmp-10.dll .
 cp ${MINGW_PREFIX}/bin/libgnutls-30.dll .
-cp ${MINGW_PREFIX}/bin/libhogweed-6.dll .
+cp ${MINGW_PREFIX}/bin/libhogweed-*.dll .
 cp ${MINGW_PREFIX}/bin/libintl-8.dll .
-cp ${MINGW_PREFIX}/bin/libnettle-8.dll .
+cp ${MINGW_PREFIX}/bin/libnettle-*.dll .
 cp ${MINGW_PREFIX}/bin/libp11-kit-0.dll .
 cp ${MINGW_PREFIX}/bin/libtasn1-6.dll .
 cp ${MINGW_PREFIX}/bin/libwinpthread-1.dll .
@@ -218,13 +221,11 @@ cp ${MINGW_PREFIX}/bin/zlib1.dll .
 cp ${MINGW_PREFIX}/bin/libstoken-1.dll .
 cp ${MINGW_PREFIX}/bin/liblz4.dll .
 cp ${MINGW_PREFIX}/bin/libiconv-2.dll .
-cp ${MINGW_PREFIX}/bin/libunistring-5.dll .
-cp ${MINGW_PREFIX}/bin/libidn2-0.dll .
-cp ${MINGW_PREFIX}/bin/liblzma-5.dll .
-cp ${MINGW_PREFIX}/bin/libbrotlicommon.dll .
-cp ${MINGW_PREFIX}/bin/libbrotlidec.dll .
+cp ${MINGW_PREFIX}/bin/libunistring-*.dll .
+cp ${MINGW_PREFIX}/bin/libidn2-*.dll .
+cp ${MINGW_PREFIX}/bin/liblzma-*.dll .
+cp ${MINGW_PREFIX}/bin/libbrotli*.dll .
 cp ${MINGW_PREFIX}/bin/libzstd.dll .
-cp ${MINGW_PREFIX}/bin/libbrotlienc.dll .
 cp ../../openconnect/build-${BUILD_ARCH}/.libs/libopenconnect-5.dll .
 #cp ../../openconnect/build-${BUILD_ARCH}/.libs/wintun.dll .
 cp ../../openconnect/build-${BUILD_ARCH}/.libs/openconnect.exe .
