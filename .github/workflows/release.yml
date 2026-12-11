@@ -90,13 +90,18 @@ jobs:
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
           $QT_BIN/macdeployqt "$APP_PATH" -always-overwrite
           codesign --deep --force --verify --verbose --sign - "$APP_PATH"
-          mkdir -p dist
+          mkdir -p dist app-bundle
+          tar -czf app-bundle/CMRU-VPN-arm64.app.tar.gz -C "$(dirname "$APP_PATH")" "$(basename "$APP_PATH")"
           hdiutil create -volname "CMRU VPN" -srcfolder "$APP_PATH" -ov -format UDZO dist/CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg
           cd dist && shasum -a 256 CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg > CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos-arm64
           path: dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-macos-arm64
+          path: app-bundle/CMRU-VPN-arm64.app.tar.gz
 
   build-macos-intel:
     name: Build macOS (Intel)
@@ -131,23 +136,75 @@ jobs:
           APP_PATH=$(find build -name "CMRU-VPN.app" -type d | head -n 1)
           $QT_BIN/macdeployqt "$APP_PATH" -always-overwrite
           codesign --deep --force --verify --verbose --sign - "$APP_PATH"
-          mkdir -p dist
+          mkdir -p dist app-bundle
+          tar -czf app-bundle/CMRU-VPN-intel.app.tar.gz -C "$(dirname "$APP_PATH")" "$(basename "$APP_PATH")"
           hdiutil create -volname "CMRU VPN" -srcfolder "$APP_PATH" -ov -format UDZO dist/CMRU-VPN-1.6.2-macOS-Intel.dmg
           cd dist && shasum -a 256 CMRU-VPN-1.6.2-macOS-Intel.dmg > CMRU-VPN-1.6.2-macOS-Intel.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos-intel
           path: dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-macos-intel
+          path: app-bundle/CMRU-VPN-intel.app.tar.gz
+
+  build-macos-universal:
+    name: Build macOS (Universal)
+    needs: [build-macos-arm64, build-macos-intel]
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Download ARM64 and Intel app bundles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: app-macos-*
+          path: work/downloads
+      - name: Merge into Universal .app and package DMG
+        run: |
+          mkdir -p work/arm64 work/intel work/universal dist
+          tar -xzf work/downloads/app-macos-arm64/CMRU-VPN-arm64.app.tar.gz -C work/arm64
+          tar -xzf work/downloads/app-macos-intel/CMRU-VPN-intel.app.tar.gz -C work/intel
+          cp -a work/arm64/CMRU-VPN.app work/universal/CMRU-VPN.app
+
+          # Copy any files/symlinks present only in Intel bundle (e.g., Intel-specific dylib names)
+          rsync -a --ignore-existing work/intel/CMRU-VPN.app/ work/universal/CMRU-VPN.app/
+
+          # Merge matching Mach-O binaries with lipo
+          while IFS= read -r -d '' arm_f; do
+            rel="${arm_f#work/arm64/CMRU-VPN.app/}"
+            intel_f="work/intel/CMRU-VPN.app/$rel"
+            out_f="work/universal/CMRU-VPN.app/$rel"
+            if [ -f "$intel_f" ] && [ ! -L "$intel_f" ]; then
+              if file -b "$arm_f" | grep -q "Mach-O" && file -b "$intel_f" | grep -q "Mach-O"; then
+                arm_archs=$(lipo -archs "$arm_f")
+                intel_archs=$(lipo -archs "$intel_f")
+                if [ "$arm_archs" != "$intel_archs" ] && ! echo "$arm_archs" | grep -q "x86_64" && ! echo "$intel_archs" | grep -q "arm64"; then
+                  lipo -create "$arm_f" "$intel_f" -output "$out_f"
+                fi
+              fi
+            fi
+          done < <(find work/arm64/CMRU-VPN.app -type f -print0)
+
+          lipo -info work/universal/CMRU-VPN.app/Contents/MacOS/CMRU-VPN
+          codesign --deep --force --verify --verbose --sign - work/universal/CMRU-VPN.app
+          hdiutil create -volname "CMRU VPN" -srcfolder work/universal/CMRU-VPN.app -ov -format UDZO dist/CMRU-VPN-1.6.2-macOS-Universal.dmg
+          cd dist && shasum -a 256 CMRU-VPN-1.6.2-macOS-Universal.dmg > CMRU-VPN-1.6.2-macOS-Universal.dmg.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: dist/*
 
   publish-release:
     name: Publish GitHub Release
-    needs: [build-windows, build-macos-arm64, build-macos-intel]
+    needs: [build-windows, build-macos-arm64, build-macos-intel, build-macos-universal]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Download all built binaries
         uses: actions/download-artifact@v4
         with:
+          pattern: release-*
           path: release-binaries
       - name: Flatten release files
         run: |
@@ -170,8 +227,9 @@ jobs:
 
             ### Downloads:
             - **Windows (x64):** `CMRU-VPN-1.6.2-Setup.exe`
-            - **macOS (Apple Silicon M1/M2/M3/M4):** `CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg`
-            - **macOS (Intel):** `CMRU-VPN-1.6.2-macOS-Intel.dmg`
+            - **macOS (Universal — Apple Silicon M1–M4 & Intel):** `CMRU-VPN-1.6.2-macOS-Universal.dmg`
+            - **macOS (Apple Silicon only):** `CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg`
+            - **macOS (Intel only):** `CMRU-VPN-1.6.2-macOS-Intel.dmg`
 
             *Note for macOS users:* If Gatekeeper prompts on first launch, go to System Settings > Privacy & Security > click "Open Anyway", or run `xattr -rd com.apple.quarantine /Applications/CMRU-VPN.app`.
           files: dist-all/*
