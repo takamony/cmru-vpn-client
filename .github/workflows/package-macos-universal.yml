@@ -1,0 +1,82 @@
+name: Package CMRU VPN macOS Universal DMG
+
+on:
+  push:
+    tags:
+      - 'v*-universal'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-universal:
+    name: Merge ARM64 + Intel into Universal DMG
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download verified ARM64 & Intel DMGs
+        run: |
+          mkdir -p work/arm64_mnt work/intel_mnt work/arm64 work/intel work/universal dist
+          curl -fsSL -o work/arm64.dmg "https://sslvpn.cmru.ac.th/downloads/CMRU-VPN-1.6.2-macOS-AppleSilicon.dmg"
+          curl -fsSL -o work/intel.dmg "https://sslvpn.cmru.ac.th/downloads/CMRU-VPN-1.6.2-macOS-Intel.dmg"
+          ls -lh work/*.dmg
+
+      - name: Extract bundles, merge Mach-O slices with lipo, and sign
+        run: |
+          hdiutil attach -nobrowse -readonly -noverify -mountpoint work/arm64_mnt work/arm64.dmg
+          hdiutil attach -nobrowse -readonly -noverify -mountpoint work/intel_mnt work/intel.dmg
+
+          ARM_APP=$(find work/arm64_mnt -maxdepth 2 -name "*.app" -type d | head -n 1)
+          INTEL_APP=$(find work/intel_mnt -maxdepth 2 -name "*.app" -type d | head -n 1)
+          if [ -z "$ARM_APP" ] || [ -z "$INTEL_APP" ]; then
+            echo "ERROR: Could not locate .app inside mounted DMGs"
+            exit 1
+          fi
+
+          cp -a "$ARM_APP" work/arm64/CMRU-VPN.app
+          cp -a "$INTEL_APP" work/intel/CMRU-VPN.app
+
+          hdiutil detach work/arm64_mnt || true
+          hdiutil detach work/intel_mnt || true
+
+          cp -a work/arm64/CMRU-VPN.app work/universal/CMRU-VPN.app
+          rsync -a --ignore-existing work/intel/CMRU-VPN.app/ work/universal/CMRU-VPN.app/
+
+          while IFS= read -r -d '' arm_f; do
+            rel="${arm_f#work/arm64/CMRU-VPN.app/}"
+            intel_f="work/intel/CMRU-VPN.app/$rel"
+            out_f="work/universal/CMRU-VPN.app/$rel"
+            if [ -f "$intel_f" ] && [ ! -L "$intel_f" ]; then
+              if file -b "$arm_f" | grep -q "Mach-O" && file -b "$intel_f" | grep -q "Mach-O"; then
+                arm_archs=$(lipo -archs "$arm_f")
+                intel_archs=$(lipo -archs "$intel_f")
+                if [ "$arm_archs" != "$intel_archs" ] && ! echo "$arm_archs" | grep -q "x86_64" && ! echo "$intel_archs" | grep -q "arm64"; then
+                  lipo -create "$arm_f" "$intel_f" -output "$out_f"
+                fi
+              fi
+            fi
+          done < <(find work/arm64/CMRU-VPN.app -type f -print0)
+
+          lipo -info work/universal/CMRU-VPN.app/Contents/MacOS/CMRU-VPN
+          codesign --deep --force --verify --verbose --sign - work/universal/CMRU-VPN.app
+          hdiutil create -volname "CMRU VPN" -srcfolder work/universal/CMRU-VPN.app -ov -format UDZO dist/CMRU-VPN-1.6.2-macOS-Universal.dmg
+          cd dist && shasum -a 256 CMRU-VPN-1.6.2-macOS-Universal.dmg > CMRU-VPN-1.6.2-macOS-Universal.dmg.sha256
+          ls -lh CMRU-VPN-1.6.2-macOS-Universal.dmg*
+
+      - name: Publish Universal DMG to GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: "CMRU VPN Client ${{ github.ref_name }}"
+          body: |
+            ## CMRU Secure VPN Client (macOS Universal)
+            Universal macOS build supporting both **Apple Silicon (M1–M4)** and **Intel** Macs in a single `.dmg` installer.
+
+            ### Download:
+            - **macOS (Universal):** `CMRU-VPN-1.6.2-macOS-Universal.dmg`
+
+            *Note for macOS users:* If Gatekeeper prompts on first launch, go to System Settings > Privacy & Security > click "Open Anyway", or run `xattr -rd com.apple.quarantine /Applications/CMRU-VPN.app`.
+          files: dist/*
